@@ -1,0 +1,62 @@
+server:
+  port: 7075
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Uncomment if you want service discovery-based routing
+      # discovery:
+      #   locator:
+      #     enabled: true
+      #     lower-case-service-id: true
+
+      routes:
+        - id: authentication-route
+          uri: lb://AUTHENTICATION-SERVICE
+          predicates:
+            - Path=/auth/**
+          filters:
+            - StripPrefix=1
+            
+        - id: welcome-route
+          uri: lb://WELCOME-API
+          predicates:
+            - Path=/welcome/**
+          filters:
+            - AuthenticationFilter
+            
+        - id: greet-route
+          uri: lb://GREET-API
+          predicates:
+            - Path=/greet/**
+          filters:
+            - AuthenticationFilter   
+
+  boot:
+    admin:
+      client:
+        url: http://localhost:9091
+        instance:
+          name: api-gateway
+          prefer-ip: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+
+app:
+  secret: "5367566859703373367639792F423F452848284D6251655468576D5A71347437"
